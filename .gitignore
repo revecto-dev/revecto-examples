@@ -1,0 +1,8 @@
+node_modules
+.env
+.env.local
+.dev.vars
+.next
+dist
+.wrangler
+prompt-to-pdf/lib/generated/
