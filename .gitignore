@@ -6,3 +6,5 @@ node_modules
 dist
 .wrangler
 prompt-to-pdf/lib/generated/
+prompt-to-pdf/next-env.d.ts
+*.tsbuildinfo
