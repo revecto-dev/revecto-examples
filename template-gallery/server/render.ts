@@ -1,17 +1,16 @@
 import { z } from "zod";
 import { renderTemplate } from "./revecto";
-import { TEMPLATES, TEMPLATE_NAMES, fieldPath } from "./templates";
+import { TEMPLATES, TEMPLATE_NAMES } from "./templates";
 
 const requestSchema = z.object({ template: z.enum(TEMPLATE_NAMES), fields: z.record(z.string(), z.unknown()) });
 
-/** What `POST /api/render` answers: the PDF bytes, or a JSON error with its status. */
-export type RenderResponse = { status: 200; pdf: Uint8Array } | { status: number; body: { error: string; code?: string } };
+type RenderResponse = { status: 200; pdf: Uint8Array } | { status: number; body: { error: string; code?: string } };
 
 /** Validates `{ template, fields }`, builds the template's `data` and renders it through Revecto. */
 export async function handleRender(input: unknown, env: Record<string, string | undefined>): Promise<RenderResponse> {
   const request = requestSchema.safeParse(input);
   if (!request.success) {
-    return { status: 400, body: { error: `${fieldPath(request.error.issues[0]?.path ?? []) || "request"} is invalid.` } };
+    return { status: 400, body: { error: `${z.core.toDotPath(request.error.issues[0].path) || "request"} is invalid.` } };
   }
 
   const template = TEMPLATES[request.data.template];

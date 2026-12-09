@@ -77,8 +77,7 @@ export function invoiceData(fields: z.infer<typeof invoiceFields>) {
   };
 }
 
-/** The receipt's `data`: each line's amount and the total, in euros. */
-export function receiptData(fields: z.infer<typeof receiptFields>) {
+function receiptData(fields: z.infer<typeof receiptFields>) {
   const items = fields.items.map((item) => ({ item, amountCents: item.quantity * toCents(item.price) }));
   return {
     ...fields,
@@ -88,7 +87,7 @@ export function receiptData(fields: z.infer<typeof receiptFields>) {
 }
 
 /** The report's `data`: each row's bar in a 600 × 260 viewBox (bars 60 wide, 95 apart, up to 200 tall on a baseline at y 220). */
-export function reportData(fields: z.infer<typeof reportFields>) {
+function reportData(fields: z.infer<typeof reportFields>) {
   const max = Math.max(...fields.rows.map(({ value }) => value)) || 1;
   const rows = fields.rows.map(({ label, value }, i) => {
     const x = 30 + i * 95;
@@ -100,34 +99,32 @@ export function reportData(fields: z.infer<typeof reportFields>) {
 }
 
 export const TEMPLATE_NAMES = ["invoice", "receipt", "certificate", "report"] as const;
-export type TemplateName = (typeof TEMPLATE_NAMES)[number];
 
-interface TemplateSpec<Schema extends z.ZodType> {
+interface TemplateSettings {
   engine: Engine;
   options?: Record<string, unknown>;
   setting: string;
-  fields: Schema;
-  data: (fields: z.infer<Schema>) => Record<string, unknown>;
 }
 
 /** A template's settings with `build`, which checks its fields and gives its `data` or the path of the first invalid field. */
-export interface Template {
-  engine: Engine;
-  options?: Record<string, unknown>;
-  setting: string;
+interface Template extends TemplateSettings {
   build: (fields: unknown) => { data: Record<string, unknown> } | { invalid: string };
 }
 
-const spec = <Schema extends z.ZodType>({ fields, data, ...settings }: TemplateSpec<Schema>): Template => ({
+const spec = <Schema extends z.ZodType>({
+  fields,
+  data,
+  ...settings
+}: TemplateSettings & { fields: Schema; data: (fields: z.infer<Schema>) => Record<string, unknown> }): Template => ({
   ...settings,
   build(input) {
     const parsed = fields.safeParse(input);
-    return parsed.success ? { data: data(parsed.data) } : { invalid: fieldPath(parsed.error.issues[0]?.path ?? []) };
+    return parsed.success ? { data: data(parsed.data) } : { invalid: z.core.toDotPath(parsed.error.issues[0].path) };
   },
 });
 
 /** Each template: its engine, render options, the env variable holding its id, its fields and how its `data` is built. */
-export const TEMPLATES: Record<TemplateName, Template> = {
+export const TEMPLATES: Record<(typeof TEMPLATE_NAMES)[number], Template> = {
   invoice: spec({ engine: "forme", setting: "TEMPLATE_INVOICE_ID", fields: invoiceFields, data: invoiceData }),
   receipt: spec({
     engine: "forme",
@@ -145,9 +142,3 @@ export const TEMPLATES: Record<TemplateName, Template> = {
   }),
   report: spec({ engine: "chromium", setting: "TEMPLATE_REPORT_ID", fields: reportFields, data: reportData }),
 };
-
-
-/** A zod issue path as `items[0].quantity`. */
-export function fieldPath(path: readonly PropertyKey[]): string {
-  return path.reduce<string>((out, key) => (typeof key === "number" ? `${out}[${key}]` : out ? `${out}.${String(key)}` : String(key)), "");
-}

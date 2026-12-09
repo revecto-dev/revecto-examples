@@ -1,4 +1,4 @@
-export interface CellField {
+interface CellField {
   name: string;
   label: string;
   type: "text" | "number";
@@ -126,7 +126,6 @@ export const TEMPLATES: TemplateForm[] = [
   },
 ];
 
-/** An empty row of a list field. */
 export const emptyRow = (list: ListField): Row => Object.fromEntries(list.fields.map(({ name }) => [name, ""]));
 
 const fieldValue = (field: CellField, value: string) => {
@@ -140,11 +139,10 @@ export function requestFields(template: TemplateForm, values: Values) {
     template.fields.map((field) => {
       const value = values[field.name];
       if (field.type === "list") {
-        const rows = Array.isArray(value) ? value : [];
+        const rows = value as Row[];
         return [field.name, rows.map((row) => Object.fromEntries(field.fields.map((cell) => [cell.name, fieldValue(cell, row[cell.name] ?? "")])))];
       }
-      const single = typeof value === "string" ? value : "";
-      return [field.name, field.type === "number" ? fieldValue(field, single) : single];
+      return [field.name, field.type === "number" ? fieldValue(field, value as string) : value];
     }),
   );
 }

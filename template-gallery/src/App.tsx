@@ -18,11 +18,10 @@ async function render(template: TemplateForm, values: Values): Promise<{ pdf: Bl
       body: JSON.stringify({ template: template.id, fields: requestFields(template, values) }),
     });
     if (response.ok) return { pdf: await response.blob() };
-    const body: unknown = await response.json().catch(() => null);
-    const error = body && typeof body === "object" && "error" in body && typeof body.error === "string" ? body.error : null;
-    return { error: error ?? `The server answered ${response.status}.` };
+    const body = await response.json().catch(() => null);
+    return { error: body?.error ?? `The server answered ${response.status}.` };
   } catch (error) {
-    return { error: error instanceof Error ? error.message : String(error) };
+    return { error: (error as Error).message };
   }
 }
 
@@ -113,7 +112,7 @@ export function App() {
   const [error, setError] = useState<string | null>(null);
   const { preview, show } = usePdfPreview();
 
-  const template = TEMPLATES.find(({ id }) => id === selected) ?? TEMPLATES[0];
+  const template = TEMPLATES.find(({ id }) => id === selected)!;
   const current = values[template.id];
   const setField = (name: string, value: string | Row[]) =>
     setValues((all) => ({ ...all, [template.id]: { ...all[template.id], [name]: value } }));
@@ -164,9 +163,9 @@ export function App() {
                   const id = `${template.id}-${field.name}`;
                   const value = current[field.name];
                   return field.type === "list" ? (
-                    <RowsField key={id} id={id} field={field} rows={Array.isArray(value) ? value : []} onChange={(rows) => setField(field.name, rows)} />
+                    <RowsField key={id} id={id} field={field} rows={value as Row[]} onChange={(rows) => setField(field.name, rows)} />
                   ) : (
-                    <SingleField key={id} id={id} field={field} value={typeof value === "string" ? value : ""} onChange={(next) => setField(field.name, next)} />
+                    <SingleField key={id} id={id} field={field} value={value as string} onChange={(next) => setField(field.name, next)} />
                   );
                 })}
                 <div className="col-span-full flex flex-col gap-3 pt-2">

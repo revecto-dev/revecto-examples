@@ -1,8 +1,8 @@
-import { useCallback, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { DownloadIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-export interface Preview {
+interface Preview {
   url: string;
   filename: string;
 }
@@ -11,12 +11,12 @@ export interface Preview {
 export function usePdfPreview() {
   const [preview, setPreview] = useState<Preview | null>(null);
   const current = useRef<string | null>(null);
-  const show = useCallback((pdf: Blob, filename: string) => {
+  const show = (pdf: Blob, filename: string) => {
     if (current.current) URL.revokeObjectURL(current.current);
     const url = URL.createObjectURL(pdf);
     current.current = url;
     setPreview({ url, filename });
-  }, []);
+  };
   return { preview, show };
 }
 
