@@ -1,23 +1,12 @@
-export type Engine = "forme" | "chromium";
+type Engine = "forme" | "chromium";
 
-/** The error body Revecto answers with. */
-export interface RevectoError {
-  error: string;
-  code?: string;
-}
-
-/** The PDF bytes, or the API's error with its HTTP status. */
-export type RevectoResult = { ok: true; pdf: Uint8Array } | { ok: false; status: number; body: RevectoError };
+type RevectoResult = { ok: true; pdf: Uint8Array } | { ok: false; status: number; body: { error: string; code?: string } };
 
 const DEFAULT_API_URL = "https://api.eu.revecto.dev";
 
-async function errorBody(response: Response): Promise<RevectoError> {
-  const body: unknown = await response.json().catch(() => null);
-  if (body && typeof body === "object" && "error" in body && typeof body.error === "string") {
-    const code = "code" in body && typeof body.code === "string" ? body.code : undefined;
-    return code ? { error: body.error, code } : { error: body.error };
-  }
-  return { error: `Revecto answered ${response.status}` };
+async function errorBody(response: Response) {
+  const body = await response.json().catch(() => null);
+  return typeof body?.error === "string" ? body : { error: `Revecto answered ${response.status}` };
 }
 
 /** Converts an HTML document to a PDF through `POST /v1/convert`. */
@@ -32,8 +21,7 @@ export async function convertHtml(html: string, engine: Engine = "forme"): Promi
       body: JSON.stringify({ engine, html }),
     });
   } catch (error) {
-    const reason = error instanceof Error ? error.message : String(error);
-    return { ok: false, status: 502, body: { error: `Could not reach Revecto: ${reason}` } };
+    return { ok: false, status: 502, body: { error: `Could not reach Revecto: ${(error as Error).message}` } };
   }
   if (!response.ok) return { ok: false, status: response.status, body: await errorBody(response) };
   return { ok: true, pdf: new Uint8Array(await response.arrayBuffer()) };

@@ -1,31 +1,7 @@
 import { tool } from "ai";
 import { z } from "zod";
+import { kilobytes, parseRenderPdfOutput, type RenderPdfOutput } from "./render-pdf-output";
 import { convertHtml } from "./revecto";
-
-/** What `render_pdf` gives back: the PDF as base64 with its size, or the API's error text. */
-export type RenderPdfOutput = { filename: string; pdf_base64: string; bytes: number } | { filename: string; error: string };
-
-const UNAVAILABLE = "Tool result unavailable";
-
-/**
- * The text the model sees for a `render_pdf` result, never the PDF itself. `output` is the object
- * `execute` returned, or the JSON string the chat client sends back for it on later turns.
- */
-export function modelSummary(output: unknown): string {
-  let result: unknown = output;
-  if (typeof output === "string") {
-    try {
-      result = JSON.parse(output);
-    } catch {
-      return UNAVAILABLE;
-    }
-  }
-  if (result === null || typeof result !== "object") return UNAVAILABLE;
-  const { filename, bytes, error } = result as Record<string, unknown>;
-  if (typeof error === "string") return error;
-  if (typeof filename === "string" && typeof bytes === "number") return `Saved ${filename} (${Math.round((bytes / 1024) * 10) / 10} KB)`;
-  return UNAVAILABLE;
-}
 
 export const renderPdfTool = tool({
   description: "Render a complete HTML document with inline CSS to a PDF file.",
@@ -38,7 +14,12 @@ export const renderPdfTool = tool({
     if (!result.ok) return { filename, error: result.body.error };
     return { filename, pdf_base64: Buffer.from(result.pdf).toString("base64"), bytes: result.pdf.byteLength };
   },
-  toModelOutput: ({ output }) => ({ type: "text", value: modelSummary(output) }),
+  // The model gets a one-line summary, never the PDF. On later turns `output` is the JSON string the chat client sends back.
+  toModelOutput: ({ output }) => {
+    const result = parseRenderPdfOutput(output);
+    if (!result) return { type: "text", value: "Tool result unavailable" };
+    return { type: "text", value: "error" in result ? result.error : `Saved ${result.filename} (${kilobytes(result.bytes)})` };
+  },
 });
 
 export const tools = { render_pdf: renderPdfTool };

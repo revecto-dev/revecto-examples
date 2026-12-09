@@ -36,6 +36,7 @@ Open http://localhost:3000 and pick a starter, or describe a document.
 
 - [`app/api/chat/route.ts`](app/api/chat/route.ts) streams Claude's answer with `streamText`: at most 5 model calls per message, the `render_pdf` tool, and a system prompt built from the OpenUI component library by [`scripts/system-prompt.mjs`](scripts/system-prompt.mjs).
 - [`lib/render-pdf-tool.ts`](lib/render-pdf-tool.ts) defines `render_pdf`. The chat gets the PDF as base64; the model only gets a one-line summary, so the PDF never fills its context.
+- [`lib/render-pdf-output.ts`](lib/render-pdf-output.ts) is the tool result's zod schema, read by both the tool and the chat.
 - [`lib/revecto.ts`](lib/revecto.ts) holds the call to Revecto. The API keys stay on the server.
 - [`app/page.tsx`](app/page.tsx) is the chat, and [`app/pdf-artifact.tsx`](app/pdf-artifact.tsx) shows each PDF.
 
