@@ -1,0 +1,12 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "revecto-template-editor-example",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-07",
+  "assets": {
+    "not_found_handling": "single-page-application"
+  },
+  "vars": {
+    "REVECTO_API_URL": "https://api.eu.revecto.dev"
+  }
+}
