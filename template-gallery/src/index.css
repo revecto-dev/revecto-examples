@@ -63,3 +63,21 @@
     @apply bg-background font-sans text-foreground antialiased;
   }
 }
+
+/* pdf.js's viewer stylesheet sets `:root { color-scheme: light dark }`; this selector outranks it. */
+html.dark {
+  color-scheme: dark;
+}
+
+/* A faint grid: 1px lines every 48px. */
+@utility bg-grid {
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--foreground) 3%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--foreground) 3%, transparent) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+@utility scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--foreground) 22%, transparent) transparent;
+}

@@ -21,7 +21,7 @@ describe("renderTemplate", () => {
 
     const result = await renderTemplate("tpl_123", { name: "Jane" }, "forme", { paper_size: "A5" });
 
-    expect(result).toEqual({ ok: true, pdf: new Uint8Array([37, 80, 68, 70]) });
+    expect(result).toEqual({ ok: true, pdf: new Uint8Array([37, 80, 68, 70]), renderMs: null });
     const [url, init] = fetchMock.mock.calls[0]!;
     expect(url).toBe("https://api.example.test/v1/render");
     expect(init?.method).toBe("POST");
@@ -32,6 +32,11 @@ describe("renderTemplate", () => {
       engine: "forme",
       options: { paper_size: "A5" },
     });
+  });
+
+  it("reads the render time header", async () => {
+    fetchMock.mockResolvedValue(new Response(new Uint8Array([1]), { status: 200, headers: { "X-Render-Time-Ms": "268" } }));
+    expect(await renderTemplate("tpl_123", {}, "forme")).toMatchObject({ ok: true, renderMs: 268 });
   });
 
   it("leaves options out when there are none", async () => {

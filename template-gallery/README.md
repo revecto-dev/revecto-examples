@@ -50,7 +50,7 @@ Then open http://localhost:8787 (or the `PORT` set in `.env`).
 
 The call to Revecto lives in [`server/revecto.ts`](server/revecto.ts). The API key stays on the server; the browser only talks to `/api/render`.
 
-[`server/templates.ts`](server/templates.ts) checks the form's fields and builds each template's `data`. The certificate's request, as `curl`:
+[`server/templates.ts`](server/templates.ts) checks the form's fields and builds each template's `data`. After a render, **Show the API call** gives the same request as `curl`. The certificate's request, as `curl`:
 
 ```sh
 curl https://api.eu.revecto.dev/v1/render \

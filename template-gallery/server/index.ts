@@ -11,6 +11,7 @@ app.use(express.json({ limit: "64kb" }));
 app.post("/api/render", async (req, res) => {
   const result = await handleRender(req.body, process.env);
   if ("pdf" in result) {
+    if (result.renderMs !== null) res.set("X-Render-Time-Ms", String(result.renderMs));
     res.type("application/pdf").send(Buffer.from(result.pdf));
     return;
   }

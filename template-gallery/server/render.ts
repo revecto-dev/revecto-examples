@@ -4,7 +4,7 @@ import { TEMPLATES, TEMPLATE_NAMES } from "./templates";
 
 const requestSchema = z.object({ template: z.enum(TEMPLATE_NAMES), fields: z.record(z.string(), z.unknown()) });
 
-type RenderResponse = { status: 200; pdf: Uint8Array } | { status: number; body: { error: string; code?: string } };
+type RenderResponse = { status: 200; pdf: Uint8Array; renderMs: number | null } | { status: number; body: { error: string; code?: string } };
 
 /** Validates `{ template, fields }`, builds the template's `data` and renders it through Revecto. */
 export async function handleRender(input: unknown, env: Record<string, string | undefined>): Promise<RenderResponse> {
@@ -21,5 +21,5 @@ export async function handleRender(input: unknown, env: Record<string, string | 
   if ("invalid" in built) return { status: 400, body: { error: `${built.invalid} is invalid.` } };
 
   const result = await renderTemplate(templateId, built.data, template.engine, template.options);
-  return result.ok ? { status: 200, pdf: result.pdf } : { status: result.status, body: result.body };
+  return result.ok ? { status: 200, pdf: result.pdf, renderMs: result.renderMs } : { status: result.status, body: result.body };
 }

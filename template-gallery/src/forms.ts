@@ -1,4 +1,4 @@
-interface CellField {
+export interface CellField {
   name: string;
   label: string;
   type: "text" | "number";
