@@ -1,0 +1,32 @@
+{
+  "invoice_number": "INV-2026-0042",
+  "issue_date": "October 1, 2026",
+  "due_date": "October 31, 2026",
+  "customer_name": "Jane Doe",
+  "customer_address": "2 Market Square, Anytown",
+  "items": [
+    {
+      "description": "Website redesign",
+      "quantity": "1",
+      "unit_price": "€2,400.00",
+      "amount": "€2,400.00"
+    },
+    {
+      "description": "Hosting, 12 months",
+      "quantity": "12",
+      "unit_price": "€25.00",
+      "amount": "€300.00"
+    },
+    {
+      "description": "Support hours",
+      "quantity": "6",
+      "unit_price": "€90.00",
+      "amount": "€540.00"
+    }
+  ],
+  "tax_rate": "20%",
+  "subtotal": "€3,240.00",
+  "tax": "€648.00",
+  "total": "€3,888.00",
+  "notes": "<p><strong>Payment terms:</strong> 30 days. Thank you for your business.</p>"
+}
