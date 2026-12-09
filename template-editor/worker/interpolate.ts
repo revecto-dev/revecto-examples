@@ -1,12 +1,12 @@
 import Mustache from "mustache";
 
 /** The fill's budgets: output length in UTF-16 code units, and token visits with every section iteration counted. */
-export interface FillLimits {
+interface FillLimits {
   maxOutputLength: number;
   maxSteps: number;
 }
 
-export type FillResult = { ok: true; html: string } | { ok: false; kind: "invalid" | "too_large" | "too_complex"; error: string };
+type FillResult = { ok: true; html: string } | { ok: false; kind: "invalid" | "too_large" | "too_complex"; error: string };
 
 class BudgetExceeded extends Error {
   readonly kind: "too_large" | "too_complex";

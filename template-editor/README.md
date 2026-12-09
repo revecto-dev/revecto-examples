@@ -32,7 +32,7 @@ npm run dev
 
 Open http://localhost:5173. Vite runs the page and the Worker together.
 
-Edit the **Template HTML** and **Sample data JSON** tabs, pick an engine, then click **Render PDF** or press Cmd/Ctrl+Enter.
+Edit the **Template HTML** and **Sample data JSON** tabs, pick an engine, then click **Render PDF** or press Cmd/Ctrl+Enter in an editor.
 
 ## The API call
 
