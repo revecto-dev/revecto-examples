@@ -1,32 +1,103 @@
 {
-  "invoice_number": "INV-2026-0042",
-  "issue_date": "October 1, 2026",
-  "due_date": "October 31, 2026",
-  "customer_name": "Jane Doe",
-  "customer_address": "2 Market Square, Anytown",
-  "items": [
-    {
-      "description": "Website redesign",
-      "quantity": "1",
-      "unit_price": "€2,400.00",
-      "amount": "€2,400.00"
-    },
-    {
-      "description": "Hosting, 12 months",
-      "quantity": "12",
-      "unit_price": "€25.00",
-      "amount": "€300.00"
-    },
-    {
-      "description": "Support hours",
-      "quantity": "6",
-      "unit_price": "€90.00",
-      "amount": "€540.00"
-    }
-  ],
-  "tax_rate": "20%",
-  "subtotal": "€3,240.00",
-  "tax": "€648.00",
-  "total": "€3,888.00",
-  "notes": "<p><strong>Payment terms:</strong> 30 days. Thank you for your business.</p>"
+  "invoice": {
+    "invoice_number": "INV-2026-0042",
+    "issue_date": "October 1, 2026",
+    "due_date": "October 31, 2026",
+    "customer_name": "Jane Doe",
+    "customer_address": "2 Market Square, Anytown",
+    "items": [
+      {
+        "description": "Website redesign",
+        "quantity": "1",
+        "unit_price": "€2,400.00",
+        "amount": "€2,400.00"
+      },
+      {
+        "description": "Hosting, 12 months",
+        "quantity": "12",
+        "unit_price": "€25.00",
+        "amount": "€300.00"
+      },
+      {
+        "description": "Support hours",
+        "quantity": "6",
+        "unit_price": "€90.00",
+        "amount": "€540.00"
+      }
+    ],
+    "tax_rate": "20%",
+    "subtotal": "€3,240.00",
+    "tax": "€648.00",
+    "total": "€3,888.00",
+    "notes": "<p><strong>Payment terms:</strong> 30 days. Thank you for your business.</p>"
+  },
+  "receipt": {
+    "store_name": "Corner Café",
+    "date": "December 5, 2026",
+    "items": [
+      {
+        "name": "Flat white",
+        "quantity": "2",
+        "price": 3.5,
+        "amount": "€7.00"
+      },
+      {
+        "name": "Croissant",
+        "quantity": "1",
+        "price": 2.8,
+        "amount": "€2.80"
+      }
+    ],
+    "payment_method": "Card",
+    "total": "€9.80"
+  },
+  "certificate": {
+    "recipient": "Jane Doe",
+    "title": "Advanced PDF Automation",
+    "date": "December 5, 2026",
+    "issuer": "Revecto Academy"
+  },
+  "report": {
+    "title": "Quarterly sales",
+    "period": "Q4 2026",
+    "rows": [
+      {
+        "label": "Paris",
+        "value": "120,000",
+        "x": 30,
+        "y": 20,
+        "h": 200,
+        "cx": 60,
+        "vy": 14
+      },
+      {
+        "label": "Berlin",
+        "value": "95,000",
+        "x": 125,
+        "y": 62,
+        "h": 158,
+        "cx": 155,
+        "vy": 56
+      },
+      {
+        "label": "Madrid",
+        "value": "70,000",
+        "x": 220,
+        "y": 103,
+        "h": 117,
+        "cx": 250,
+        "vy": 97
+      },
+      {
+        "label": "Milan",
+        "value": "64,000",
+        "x": 315,
+        "y": 113,
+        "h": 107,
+        "cx": 345,
+        "vy": 107
+      }
+    ],
+    "total": "349,000"
+  }
 }

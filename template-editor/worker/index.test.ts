@@ -32,6 +32,25 @@ describe("POST /api/render", () => {
     expect(JSON.parse(String(init?.body))).toEqual({ html: "<h1>Q4 &amp; more</h1>", engine: "forme" });
   });
 
+  it("passes the options and the render time through", async () => {
+    fetchMock.mockResolvedValue(new Response(new Uint8Array([1]), { status: 200, headers: { "X-Render-Time-Ms": "321" } }));
+    const response = await post({ html: "<p>x</p>", engine: "chromium", options: { paper_size: "A5", landscape: true } });
+    expect(response.status).toBe(200);
+    expect(response.headers.get("X-Render-Time-Ms")).toBe("321");
+    expect(JSON.parse(String(fetchMock.mock.calls[0]![1]?.body))).toEqual({
+      html: "<p>x</p>",
+      engine: "chromium",
+      options: { paper_size: "A5", landscape: true },
+    });
+  });
+
+  it.each([{ paper_size: "A3" }, { landscape: "yes" }, { margin_top: "1in" }, "A4"])("refuses the options %j", async (options) => {
+    const response = await post({ html: "<p>x</p>", engine: "forme", options });
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ error: "options is invalid." });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it("defaults to the EU API", async () => {
     fetchMock.mockResolvedValue(new Response(new Uint8Array([1]), { status: 200 }));
     await post({ html: "<p>x</p>", engine: "chromium" }, { REVECTO_API_KEY: "rvk_test" });
