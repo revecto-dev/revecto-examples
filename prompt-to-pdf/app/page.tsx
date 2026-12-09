@@ -2,6 +2,7 @@
 
 import { AgentInterface, fetchLLM, vercelAIAdapter, vercelAIMessageFormat } from "@openuidev/react-ui";
 import { openuiChatLibrary } from "@openuidev/react-ui/genui-lib";
+import { Header } from "@/components/header";
 import { renderPdfArtifact } from "./pdf-artifact";
 
 const llm = fetchLLM({ url: "/api/chat", streamAdapter: vercelAIAdapter(), messageFormat: vercelAIMessageFormat });
@@ -58,15 +59,19 @@ const theme = {
 
 export default function Page() {
   return (
-    <div className="h-dvh">
-      <AgentInterface
-        llm={llm}
-        componentLibrary={openuiChatLibrary}
-        artifactRenderers={[renderPdfArtifact]}
-        agentName="Prompt to PDF"
-        starters={starters}
-        theme={theme}
-      />
+    <div className="flex h-dvh flex-col">
+      <Header page="Prompt to PDF" />
+      <div className="chat relative min-h-0 flex-1">
+        <AgentInterface
+          llm={llm}
+          componentLibrary={openuiChatLibrary}
+          artifactRenderers={[renderPdfArtifact]}
+          agentName="Prompt to PDF"
+          logoUrl="/revecto-logo.svg"
+          starters={starters}
+          theme={theme}
+        />
+      </div>
     </div>
   );
 }

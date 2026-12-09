@@ -66,3 +66,9 @@
     @apply bg-background font-sans text-foreground antialiased;
   }
 }
+
+/* OpenUI sizes its container to the viewport; under the header it fills the space left. */
+.chat .openui-agent-container {
+  height: 100%;
+  width: 100%;
+}
