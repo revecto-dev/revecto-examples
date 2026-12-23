@@ -41,9 +41,7 @@ app.post("/api/render", async (c) => {
 
   const result = await convertHtml(c.env, filled.html, engine as Engine, parsedOptions.data);
   if (!result.ok) return c.json(result.body, result.status as ContentfulStatusCode);
-  const headers: Record<string, string> = { "Content-Type": "application/pdf" };
-  if (result.renderMs !== null) headers["X-Render-Time-Ms"] = String(result.renderMs);
-  return c.body(result.pdf, 200, headers);
+  return c.body(result.pdf, 200, { "Content-Type": "application/pdf", "X-Render-Time-Ms": String(result.renderMs) });
 });
 
 export default app;

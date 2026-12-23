@@ -4,7 +4,7 @@ import { TEMPLATES, TEMPLATE_NAMES } from "./templates";
 
 const requestSchema = z.object({ template: z.enum(TEMPLATE_NAMES), fields: z.record(z.string(), z.unknown()) });
 
-type RenderResponse = { status: 200; pdf: Uint8Array; renderMs: number | null } | { status: number; body: { error: string; code?: string } };
+type RenderResponse = { status: 200; pdf: Uint8Array; renderMs: number } | { status: number; body: { error: string; code?: string } };
 
 /** Validates `{ template, fields }`, builds the template's `data` and renders it through Revecto. */
 export async function handleRender(input: unknown, env: Record<string, string | undefined>): Promise<RenderResponse> {

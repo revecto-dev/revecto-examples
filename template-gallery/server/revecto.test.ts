@@ -12,6 +12,7 @@ beforeEach(() => {
 afterEach(() => {
   fetchMock.mockReset();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
   vi.unstubAllEnvs();
 });
 
@@ -21,7 +22,7 @@ describe("renderTemplate", () => {
 
     const result = await renderTemplate("tpl_123", { name: "Jane" }, "forme", { paper_size: "A5" });
 
-    expect(result).toEqual({ ok: true, pdf: new Uint8Array([37, 80, 68, 70]), renderMs: null });
+    expect(result).toEqual({ ok: true, pdf: new Uint8Array([37, 80, 68, 70]), renderMs: expect.any(Number) });
     const [url, init] = fetchMock.mock.calls[0]!;
     expect(url).toBe("https://api.example.test/v1/render");
     expect(init?.method).toBe("POST");
@@ -34,9 +35,10 @@ describe("renderTemplate", () => {
     });
   });
 
-  it("reads the render time header", async () => {
-    fetchMock.mockResolvedValue(new Response(new Uint8Array([1]), { status: 200, headers: { "X-Render-Time-Ms": "268" } }));
-    expect(await renderTemplate("tpl_123", {}, "forme")).toMatchObject({ ok: true, renderMs: 268 });
+  it("measures the time from the request to the end of the PDF body", async () => {
+    vi.spyOn(Date, "now").mockReturnValueOnce(1000).mockReturnValueOnce(1412);
+    fetchMock.mockResolvedValue(new Response(new Uint8Array([1]), { status: 200 }));
+    expect(await renderTemplate("tpl_123", {}, "forme")).toMatchObject({ ok: true, renderMs: 412 });
   });
 
   it("leaves options out when there are none", async () => {

@@ -14,6 +14,7 @@ beforeEach(() => {
 afterEach(() => {
   fetchMock.mockReset();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 describe("POST /api/render", () => {
@@ -32,11 +33,12 @@ describe("POST /api/render", () => {
     expect(JSON.parse(String(init?.body))).toEqual({ html: "<h1>Q4 &amp; more</h1>", engine: "forme" });
   });
 
-  it("passes the options and the render time through", async () => {
-    fetchMock.mockResolvedValue(new Response(new Uint8Array([1]), { status: 200, headers: { "X-Render-Time-Ms": "321" } }));
+  it("passes the options through and sends the measured time", async () => {
+    vi.spyOn(Date, "now").mockReturnValueOnce(1000).mockReturnValueOnce(1412);
+    fetchMock.mockResolvedValue(new Response(new Uint8Array([1]), { status: 200 }));
     const response = await post({ html: "<p>x</p>", engine: "chromium", options: { paper_size: "A5", landscape: true } });
     expect(response.status).toBe(200);
-    expect(response.headers.get("X-Render-Time-Ms")).toBe("321");
+    expect(response.headers.get("X-Render-Time-Ms")).toBe("412");
     expect(JSON.parse(String(fetchMock.mock.calls[0]![1]?.body))).toEqual({
       html: "<p>x</p>",
       engine: "chromium",
